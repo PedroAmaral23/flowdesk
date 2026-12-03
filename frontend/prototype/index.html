@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FlowDesk, seu painel de projetos e tarefas.">
+  <meta name="color-scheme" content="light dark">
+  <title>FlowDesk · Gestão de projetos</title>
+  <link rel="icon" type="image/svg+xml" href="assets/flowdesk.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Barra lateral">
+      <div class="brand-row">
+        <a class="brand" href="#visao-geral" aria-label="FlowDesk, visão geral">
+          <img src="assets/flowdesk.svg" width="34" height="34" alt="">
+          <span>FlowDesk</span>
+        </a>
+        <button class="icon-button mobile-close" id="close-nav" type="button" aria-label="Fechar menu">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <nav class="navigation" aria-label="Navegação principal">
+        <a href="#visao-geral" data-view="visao-geral" aria-label="Visão geral" title="Visão geral">
+          <span data-icon="home"></span><span class="nav-text">Visão geral</span>
+        </a>
+        <a href="#projetos" data-view="projetos" aria-label="Projetos" title="Projetos">
+          <span data-icon="layers"></span><span class="nav-text">Projetos</span>
+        </a>
+        <a href="#tarefas" data-view="tarefas" aria-label="Tarefas" title="Tarefas">
+          <span data-icon="tasks"></span><span class="nav-text">Tarefas</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-action" type="button" data-theme-toggle title="Alternar tema">
+          <span data-icon="moon"></span><span class="nav-text">Tema escuro</span>
+        </button>
+        <div class="workspace">
+          <span class="workspace-mark" aria-hidden="true">F</span>
+          <span class="workspace-copy"><strong>Estúdio Fluxo</strong><small>Espaço de trabalho</small></span>
+        </div>
+      </div>
+    </aside>
+    <div class="nav-scrim" id="nav-scrim" hidden></div>
+
+    <div class="app-content">
+      <header class="topbar">
+        <button class="icon-button nav-toggle" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Recolher menu" title="Recolher menu">
+          <span data-icon="sidebar"></span>
+        </button>
+        <div class="breadcrumb" aria-label="Localização atual">
+          <span>Workspace</span><span data-icon="chevronRight"></span><strong id="breadcrumb-title">Visão geral</strong>
+        </div>
+        <div class="top-actions">
+          <div class="search-wrap">
+            <div class="search-box">
+              <span data-icon="search"></span>
+              <label class="sr-only" for="search">Buscar projetos e tarefas</label>
+              <input id="search" type="search" placeholder="Buscar projetos e tarefas" autocomplete="off" maxlength="120" aria-controls="search-results">
+              <kbd class="search-shortcut">/</kbd>
+            </div>
+            <div class="floating-panel search-results" id="search-results" aria-label="Resultados da busca" hidden></div>
+            <p class="sr-only" id="search-status" role="status"></p>
+          </div>
+          <div class="header-menu">
+            <button class="icon-button notification-button" type="button" data-panel="notifications" aria-controls="notifications" aria-expanded="false" aria-label="Notificações">
+              <span data-icon="bell"></span><span class="notification-dot" id="notification-dot" hidden></span>
+            </button>
+            <section class="floating-panel notifications" id="notifications" aria-labelledby="notifications-title" hidden>
+              <div class="floating-heading"><h2 id="notifications-title">Notificações</h2><button type="button" class="text-button" id="read-all">Marcar como lidas</button></div>
+              <div id="notification-items"></div>
+            </section>
+          </div>
+          <div class="header-menu profile-menu">
+            <button type="button" class="profile-button" data-panel="profile" aria-controls="profile" aria-expanded="false" aria-label="Perfil de Marina Pereira">
+              <span class="profile-avatar" aria-hidden="true">MP</span><span class="profile-name">Marina P.</span><span class="profile-chevron" data-icon="chevron"></span>
+            </button>
+            <section class="floating-panel profile-panel" id="profile" aria-label="Seu perfil" hidden>
+              <div class="profile-info"><strong>Marina Pereira</strong><span>Gerente de projetos</span></div>
+              <button class="profile-action" type="button" data-theme-toggle><span data-icon="moon"></span><span class="nav-text">Tema escuro</span></button>
+            </section>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" tabindex="-1">
+        <section id="overview">
+          <div class="welcome">
+            <div class="welcome-copy">
+              <p class="dashboard-date"><span data-icon="calendar"></span><time id="today"></time></p>
+              <h1 id="overview-title" tabindex="-1">Olá, Marina!</h1>
+              <p>Acompanhe seus projetos, tarefas e prazos em um só lugar.</p>
+            </div>
+            <button type="button" class="button button-mint" data-new-task><span data-icon="plus"></span>Nova tarefa</button>
+          </div>
+          <div class="metrics" id="metrics" aria-label="Indicadores de desempenho"></div>
+          <div class="charts">
+            <section class="panel progress-panel" aria-labelledby="progress-title">
+              <div class="panel-heading">
+                <div><h2 id="progress-title">Progresso dos projetos</h2><p>Conclusão das tarefas por projeto.</p></div>
+                <div class="chart-filter"><label class="sr-only" for="chart-filter">Projetos exibidos no gráfico</label>
+                  <select id="chart-filter"><option value="all">Todos</option><option value="active">Em andamento</option></select>
+                </div>
+              </div>
+              <div id="progress-chart"></div>
+              <div class="chart-key"><span><i class="swatch baseline"></i>Referência inicial</span><span><i class="swatch current"></i>Progresso atual</span></div>
+            </section>
+            <section class="panel distribution-panel" aria-labelledby="distribution-title">
+              <div class="panel-heading"><div><h2 id="distribution-title">Status das tarefas</h2><p>Distribuição em todo o portfólio.</p></div></div>
+              <div class="distribution" id="distribution"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel project-panel" id="projects-section" aria-labelledby="projects-title">
+          <div class="panel-heading list-heading">
+            <div><h1 id="projects-view-title" tabindex="-1" hidden>Projetos</h1><h2 id="projects-title">Projetos</h2><p>Consulte o status, o progresso e a equipe de cada projeto.</p></div>
+            <div class="filters">
+              <label class="sr-only" for="project-status">Filtrar projetos por status</label>
+              <select id="project-status"><option value="all">Todos os status</option></select>
+              <label class="sr-only" for="project-priority">Filtrar projetos por prioridade</label>
+              <select id="project-priority"><option value="all">Prioridade</option></select>
+            </div>
+          </div>
+          <p class="sr-only" role="status" id="project-count"></p>
+          <table class="project-table" role="table">
+            <caption class="sr-only">Projetos. Selecione um projeto para consultar suas tarefas.</caption>
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Projeto</th><th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col">Prioridade</th><th role="columnheader" scope="col">Progresso</th><th role="columnheader" scope="col">Equipe</th></tr></thead>
+            <tbody role="rowgroup" id="project-items"></tbody>
+          </table>
+          <p class="empty-message" id="project-empty" hidden>Nenhum projeto corresponde aos filtros.</p>
+        </section>
+
+        <section id="tasks-section" aria-labelledby="tasks-title" hidden>
+          <div class="view-heading"><div><h1 id="tasks-title" tabindex="-1">Tarefas</h1><p>Organize as entregas e acompanhe o trabalho da equipe.</p></div><button type="button" class="button button-primary" data-new-task><span data-icon="plus"></span>Nova tarefa</button></div>
+          <div class="panel task-panel">
+            <div class="panel-heading list-heading">
+              <div><h2>Lista de tarefas</h2><p id="task-count" role="status"></p></div>
+              <div class="filters">
+                <label class="sr-only" for="task-project">Filtrar tarefas por projeto</label><select id="task-project"><option value="all">Todos os projetos</option></select>
+                <label class="sr-only" for="task-status">Filtrar tarefas por status</label><select id="task-status"><option value="all">Todos os status</option></select>
+                <label class="sr-only" for="task-priority">Filtrar tarefas por prioridade</label><select id="task-priority"><option value="all">Prioridade</option></select>
+              </div>
+            </div>
+            <ul class="task-list" id="task-items"></ul>
+            <p class="empty-message" id="task-empty" hidden>Nenhuma tarefa corresponde aos filtros.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="task-dialog" aria-labelledby="dialog-title">
+    <form id="task-form">
+      <div class="dialog-heading"><h2 id="dialog-title">Nova tarefa</h2><button type="button" class="icon-button" id="close-dialog" aria-label="Fechar formulário"><span data-icon="close"></span></button></div>
+      <div class="form-fields">
+        <label class="full-width">Nome da tarefa <input name="title" required maxlength="100" autofocus placeholder="Ex. Revisar o fluxo de cadastro"></label>
+        <label>Projeto <select name="project" required></select></label>
+        <label>Prazo <input name="due" type="date"></label>
+        <label>Prioridade <select name="priority" required></select></label>
+        <label>Status <select name="status" required></select></label>
+        <label class="full-width">Descrição <textarea name="description" maxlength="400" rows="3" placeholder="Adicione detalhes sobre a entrega"></textarea></label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="button button-danger" id="request-delete" hidden>Excluir tarefa</button>
+        <div><button type="button" class="button button-neutral" id="cancel-task">Cancelar</button><button type="submit" class="button button-primary" id="save-task">Criar tarefa</button></div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+    <div class="dialog-heading"><h2 id="delete-title">Excluir tarefa?</h2></div>
+    <p id="delete-message"></p>
+    <form class="dialog-actions confirmation-actions" method="dialog"><div><button class="button button-neutral" value="cancel" autofocus>Cancelar</button><button class="button button-danger-solid" value="delete">Excluir tarefa</button></div></form>
+  </dialog>
+  <div class="toast" id="toast" hidden><span data-icon="check"></span><span id="toast-text"></span></div>
+  <p class="sr-only" id="activity-status" role="status"></p>
+</body>
+</html>

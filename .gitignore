@@ -1,0 +1,62 @@
+# Environment files and local credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.*.sample
+secrets.json
+credentials.json
+appsettings.Local.json
+appsettings.Development.json
+appsettings.*.Local.json
+*.pfx
+*.p12
+*.key
+*.pem
+
+# Angular and Node.js
+node_modules/
+.angular/
+.npm/
+.cache/
+dist/
+out-tsc/
+coverage/
+*.tsbuildinfo
+
+# .NET and IDEs
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Pp]ublish/
+[Tt]est[Rr]esults/
+*.nupkg
+*.snupkg
+.vs/
+.idea/
+*.user
+*.suo
+
+# Playwright
+.playwright-cli/
+playwright-report/
+test-results/
+**/playwright/.cache/
+**/playwright/.auth/
+blob-report/
+
+# Local infrastructure, logs, and temporary files
+compose.override.yml
+compose.override.yaml
+docker-compose.override.yml
+docker-compose.override.yaml
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
