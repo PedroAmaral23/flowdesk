@@ -49,6 +49,7 @@ storageState*.json
 blob-report/
 
 # Local infrastructure, logs, and temporary files
+/supabase/.temp/
 compose.override.yml
 compose.override.yaml
 docker-compose.override.yml
