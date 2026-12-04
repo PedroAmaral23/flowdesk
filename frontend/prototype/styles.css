@@ -152,6 +152,7 @@ kbd { display: grid; place-items: center; min-width: 21px; height: 23px; border:
 .notification-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px var(--surface); }
 .profile-menu { border-left: 1px solid var(--line); padding-left: 8px; }
 .profile-button { display: flex; gap: 9px; align-items: center; min-height: 44px; padding: 4px 6px; border-radius: 8px; font-weight: 650; white-space: nowrap; }
+.profile-name { max-width: 145px; overflow: hidden; text-overflow: ellipsis; }
 .profile-avatar { display: grid; place-items: center; border-radius: 50%; width: 33px; height: 33px; font-size: 12px; font-weight: 750; background: var(--fern-bg); color: var(--fern-text); }
 .profile-chevron .icon { width: 15px; height: 15px; }
 .floating-panel { position: absolute; z-index: 3; top: calc(100% + 10px); right: 0; width: 330px; max-width: calc(100vw - 24px); border: 1px solid var(--line); border-radius: 12px; padding: 7px; background: var(--surface); box-shadow: var(--shadow); }
@@ -172,7 +173,7 @@ kbd { display: grid; place-items: center; min-width: 21px; height: 23px; border:
 .notification-item + .notification-item { margin-top: 3px; }
 .notification-item > i { margin-left: auto; flex: none; }
 .profile-panel { width: 205px; }
-.profile-info { padding: 8px 9px 11px; display: grid; border-bottom: 1px solid var(--line); }
+.profile-info { padding: 8px 9px 11px; display: grid; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .profile-action { min-height: 44px; margin-top: 3px; }
 
 main { display: grid; gap: 20px; max-width: 1590px; margin: 0 auto; padding: 24px 30px 35px; }
@@ -181,7 +182,7 @@ main { display: grid; gap: 20px; max-width: 1590px; margin: 0 auto; padding: 24p
   padding: 25px 34px; border-radius: 14px; color: #f8fbf4;
   background: url("assets/contours.svg") right center / auto 112% no-repeat, linear-gradient(105deg, #123c2d, #174a33);
 }
-.welcome h1 { font: 700 clamp(36px, 3.2vw, 49px)/1.05 Georgia, serif; letter-spacing: -.035em; margin-bottom: 8px; }
+.welcome h1 { font: 700 clamp(36px, 3.2vw, 49px)/1.05 Georgia, serif; letter-spacing: -.035em; margin-bottom: 8px; overflow-wrap: anywhere; }
 .welcome-copy > p { color: #daebde; font-size: 14px; }
 .welcome-copy .dashboard-date { display: flex; align-items: center; gap: 7px; font-size: 12px; margin-bottom: 9px; }
 .dashboard-date .icon { width: 14px; height: 14px; color: #bde1b7; }

@@ -1,6 +1,6 @@
 'use strict';
 
-const flowData = {
+export const flowData = {
   statuses: {
     project: { active: 'Em andamento', planned: 'Planejamento', done: 'Concluído' },
     task: { pending: 'A fazer', active: 'Em andamento', done: 'Concluída' },

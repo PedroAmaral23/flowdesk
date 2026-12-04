@@ -5,15 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="FlowDesk, seu painel de projetos e tarefas.">
   <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
   <title>FlowDesk · Gestão de projetos</title>
   <link rel="icon" type="image/svg+xml" href="assets/flowdesk.svg">
   <link rel="stylesheet" href="styles.css">
-  <script src="data.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="auth.css">
+  <script src="app.js" type="module"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
-  <div class="app-shell">
+  <a class="skip-link" href="#main-content" hidden>Pular para o conteúdo</a>
+  <main id="session-gate" class="auth-main auth-gate">
+    <section class="auth-card" aria-labelledby="session-title">
+      <h1 id="session-title">FlowDesk</h1>
+      <p class="auth-intro" id="session-status" role="status">Verificando sua sessão…</p>
+      <button class="button auth-primary" id="retry-session" type="button" hidden>Tentar novamente</button>
+      <a class="auth-link" id="session-login" href="auth.html" hidden>Voltar para entrar</a>
+      <noscript><p>Ative o JavaScript para acessar o FlowDesk.</p></noscript>
+    </section>
+  </main>
+  <div class="app-shell" hidden>
     <aside class="sidebar" id="sidebar" aria-label="Barra lateral">
       <div class="brand-row">
         <a class="brand" href="#visao-geral" aria-label="FlowDesk, visão geral">
@@ -76,12 +86,13 @@
             </section>
           </div>
           <div class="header-menu profile-menu">
-            <button type="button" class="profile-button" data-panel="profile" aria-controls="profile" aria-expanded="false" aria-label="Perfil de Marina Pereira">
-              <span class="profile-avatar" aria-hidden="true">MP</span><span class="profile-name">Marina P.</span><span class="profile-chevron" data-icon="chevron"></span>
+            <button type="button" class="profile-button" data-panel="profile" aria-controls="profile" aria-expanded="false" aria-label="Seu perfil">
+              <span class="profile-avatar" aria-hidden="true" id="profile-avatar"></span><span class="profile-name" id="profile-name"></span><span class="profile-chevron" data-icon="chevron"></span>
             </button>
             <section class="floating-panel profile-panel" id="profile" aria-label="Seu perfil" hidden>
-              <div class="profile-info"><strong>Marina Pereira</strong><span>Gerente de projetos</span></div>
+              <div class="profile-info"><strong id="profile-full-name"></strong></div>
               <button class="profile-action" type="button" data-theme-toggle><span data-icon="moon"></span><span class="nav-text">Tema escuro</span></button>
+              <button class="profile-action" type="button" id="sign-out"><span data-icon="logout"></span>Sair</button>
             </section>
           </div>
         </div>
@@ -92,7 +103,7 @@
           <div class="welcome">
             <div class="welcome-copy">
               <p class="dashboard-date"><span data-icon="calendar"></span><time id="today"></time></p>
-              <h1 id="overview-title" tabindex="-1">Olá, Marina!</h1>
+              <h1 id="overview-title" tabindex="-1">Olá!</h1>
               <p>Acompanhe seus projetos, tarefas e prazos em um só lugar.</p>
             </div>
             <button type="button" class="button button-mint" data-new-task><span data-icon="plus"></span>Nova tarefa</button>

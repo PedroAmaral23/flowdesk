@@ -1,4 +1,6 @@
-'use strict';
+import { canPersistSession, configured, createAuth, currentUser, loginUrl, setupMessage, storageMessage } from './auth-client.js';
+import { flowData } from './data.js';
+import { applyTheme, legacyPreferences, systemTheme, toggleTheme } from './preferences.js';
 
 const icons = {
   home: '<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/>',
@@ -24,6 +26,7 @@ const icons = {
   phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.5h2"/>',
   megaphone: '<path d="m4 10 14-5v14l-14-5zM7 15l1.5 5h3l-1.5-4M21 10v4"/>',
   edit: '<path d="m14 6 4 4M5 19l4-.8 10-10a2.8 2.8 0 0 0-4-4l-10 10z"/>',
+  logout: '<path d="M10 5H5v14h5M9 12h11m-4-4 4 4-4 4"/>',
 };
 
 function icon(name) {
@@ -35,13 +38,11 @@ const { projects, statuses, priorities, people, taskSeeds, notifications } = flo
 const projectById = new Map(projects.map((project) => [project.id, project]));
 const views = { 'visao-geral': 'Visão geral', projetos: 'Projetos', tarefas: 'Tarefas' };
 const viewTitles = { 'visao-geral': 'overview-title', projetos: 'projects-view-title', tarefas: 'tasks-title' };
-const storageKey = 'flowdesk.workspace.v1';
 const today = new Date();
 const fullDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' });
 const mobile = matchMedia('(max-width: 720px)');
 const compact = matchMedia('(max-width: 980px)');
-const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const app = document.querySelector('.app-shell');
 const appContent = document.querySelector('.app-content');
 const sidebar = byId('sidebar');
@@ -80,7 +81,7 @@ function validTask(task) {
     && typeof task.due === 'string' && typeof task.description === 'string';
 }
 
-function loadState() {
+function loadState(storageKey) {
   let saved;
   try {
     saved = JSON.parse(localStorage.getItem(storageKey));
@@ -89,13 +90,13 @@ function loadState() {
   }
   return {
     tasks: Array.isArray(saved?.tasks) ? saved.tasks.filter(validTask) : seededTasks(),
-    theme: ['light', 'dark'].includes(saved?.theme) ? saved.theme : null,
-    collapsed: typeof saved?.collapsed === 'boolean' ? saved.collapsed : null,
+    collapsed: typeof saved?.collapsed === 'boolean' ? saved.collapsed : legacyPreferences().collapsed,
     read: Array.isArray(saved?.read) ? saved.read.filter((id) => typeof id === 'string') : [],
   };
 }
 
-let state = loadState();
+let state;
+let storageKey;
 
 function commit(changes, message = '') {
   const next = { ...state, ...changes };
@@ -263,9 +264,7 @@ function refreshData() {
   renderNotifications();
 }
 
-function updateTheme() {
-  const dark = (state.theme ?? (systemTheme.matches ? 'dark' : 'light')) === 'dark';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+function updateTheme(dark = applyTheme()) {
   for (const button of document.querySelectorAll('[data-theme-toggle]')) {
     const label = dark ? 'Tema claro' : 'Tema escuro';
     button.querySelector('[data-icon]').innerHTML = icon(dark ? 'sun' : 'moon');
@@ -363,7 +362,7 @@ function renderSearch() {
   ];
   resultsPanel.innerHTML = matches.map(({ id, title, detail, type, symbol }) => `
     <button type="button" class="result-button" data-result-type="${type}" data-result-id="${escapeHTML(id)}">
-      <span class="mini-icon tone-fern">${icon(symbol)}</span><span><strong>${escapeHTML(title)}</strong><small>${detail}</small></span>
+      <span class="mini-icon tone-fern">${icon(symbol)}</span><span><strong>${escapeHTML(title)}</strong><small>${escapeHTML(detail)}</small></span>
     </button>`).join('') || '<p>Nenhum projeto ou tarefa encontrado.</p>';
   resultsPanel.hidden = false;
   byId('search-status').textContent = matches.length ? `${matches.length} resultados exibidos.` : 'Nenhum resultado encontrado.';
@@ -477,6 +476,121 @@ function start() {
   renderView(hashView());
 }
 
+function hideDashboard() {
+  app.hidden = true;
+  document.querySelector('.skip-link').hidden = true;
+  if (deleteDialog.open) deleteDialog.close('cancel');
+  if (taskDialog.open) taskDialog.close();
+}
+
+function leaveDashboard(view, revocationFailed = false) {
+  hideDashboard();
+  location.replace(loginUrl(view, revocationFailed));
+}
+
+function waitForUser(verifySession) {
+  const status = byId('session-status');
+  const retry = byId('retry-session');
+  const login = byId('session-login');
+  return new Promise((resolve) => {
+    async function check() {
+      status.textContent = 'Verificando sua sessão…';
+      retry.disabled = true;
+      try {
+        if (!canPersistSession()) {
+          status.textContent = storageMessage;
+          retry.hidden = false;
+          retry.disabled = false;
+          login.hidden = false;
+          return;
+        }
+        const user = await verifySession();
+        if (user) {
+          retry.removeEventListener('click', check);
+          resolve(user);
+        } else {
+          leaveDashboard(hashView());
+        }
+      } catch {
+        status.textContent = 'Não foi possível verificar sua sessão.';
+        retry.hidden = false;
+        retry.disabled = false;
+        login.hidden = false;
+      }
+    }
+
+    retry.addEventListener('click', check);
+    login.href = loginUrl(hashView());
+    if (configured) void check();
+    else {
+      status.textContent = setupMessage;
+      login.hidden = false;
+    }
+  });
+}
+
+function renderProfile(user) {
+  const rawName = user.user_metadata?.name;
+  const name = typeof rawName === 'string' ? rawName.trim().slice(0, 80) : '';
+  const [first, ...rest] = name.split(/\s+/u);
+  const last = rest.at(-1);
+  byId('overview-title').textContent = name ? `Olá, ${first}!` : 'Olá!';
+  byId('profile-name').textContent = last ? `${first} ${Array.from(last)[0]}.` : first || 'Minha conta';
+  byId('profile-full-name').textContent = name || 'Minha conta';
+  byId('profile-avatar').textContent = [first, last].filter(Boolean)
+    .map((part) => Array.from(part)[0].toLocaleUpperCase('pt-BR')).join('') || '•';
+  if (name) document.querySelector('.profile-button').setAttribute('aria-label', `Perfil de ${name}`);
+}
+
+applyTheme();
+let auth;
+const user = await waitForUser(() => currentUser(auth ??= createAuth()));
+storageKey = `flowdesk.workspace.v2.${user.id}`;
+state = loadState(storageKey);
+renderProfile(user);
+
+let signingOut = false;
+let signedOutLocally = false;
+auth.onAuthStateChange((_event, session) => {
+  if (session?.user.id !== user.id) {
+    if (signingOut) {
+      signedOutLocally = true;
+      hideDashboard();
+      byId('session-status').textContent = 'Encerrando sua sessão…';
+      byId('session-gate').hidden = false;
+    } else leaveDashboard(currentView ?? hashView());
+  }
+});
+byId('sign-out').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  signingOut = true;
+  signedOutLocally = false;
+  button.disabled = true;
+  try {
+    const { error } = await auth.signOut({ scope: 'local' });
+    if (error && !signedOutLocally) {
+      const { data } = await auth.getSession();
+      if (data.session) {
+        announce('Não foi possível encerrar a sessão. Tente novamente.');
+        return;
+      }
+    }
+    leaveDashboard(undefined, Boolean(error));
+  } catch {
+    if (signedOutLocally) leaveDashboard(undefined, true);
+    else announce('Não foi possível encerrar a sessão. Tente novamente.');
+  } finally {
+    signingOut = false;
+    button.disabled = false;
+  }
+});
+window.addEventListener('pagehide', (event) => {
+  if (event.persisted) hideDashboard();
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload();
+});
+
 document.querySelector('.skip-link').addEventListener('click', (event) => {
   event.preventDefault();
   byId('main-content').focus();
@@ -503,7 +617,10 @@ byId('close-nav').addEventListener('click', () => setDrawer(false, true));
 byId('nav-scrim').addEventListener('click', () => setDrawer(false, true));
 mobile.addEventListener('change', () => setDrawer(false, sidebar.contains(document.activeElement) && mobile.matches));
 compact.addEventListener('change', updateNav);
-systemTheme.addEventListener('change', updateTheme);
+systemTheme.addEventListener('change', () => updateTheme());
+window.addEventListener('storage', (event) => {
+  if (event.key === 'flowdesk.theme' || event.key === null) updateTheme();
+});
 window.addEventListener('hashchange', () => {
   if (hashView() !== currentView) renderView(hashView(), true);
 });
@@ -520,9 +637,7 @@ for (const button of panelButtons) {
 
 for (const button of document.querySelectorAll('[data-theme-toggle]')) {
   button.addEventListener('click', () => {
-    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    commit({ theme });
-    updateTheme();
+    updateTheme(toggleTheme());
   });
 }
 
@@ -641,3 +756,6 @@ deleteDialog.addEventListener('close', () => {
 });
 
 start();
+byId('session-gate').hidden = true;
+document.querySelector('.skip-link').hidden = false;
+app.hidden = false;

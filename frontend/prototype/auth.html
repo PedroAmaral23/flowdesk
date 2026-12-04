@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Entrar · FlowDesk</title>
+  <link rel="icon" type="image/svg+xml" href="assets/flowdesk.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="auth.css">
+  <script src="auth.js" type="module"></script>
+</head>
+<body class="auth-page">
+  <svg class="auth-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+    <symbol id="auth-icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>
+    </symbol>
+    <symbol id="auth-icon-moon" viewBox="0 0 24 24">
+      <path d="M20.3 14A8.6 8.6 0 0 1 10 3.7 8.5 8.5 0 1 0 20.3 14Z"/>
+    </symbol>
+    <symbol id="auth-icon-eye" viewBox="0 0 24 24">
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>
+    </symbol>
+    <symbol id="auth-icon-eye-off" viewBox="0 0 24 24">
+      <path d="m3 3 18 18M10.6 6.1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3 3.3M6.1 7.6A17 17 0 0 0 2 12s3.5 6 10 6c1.3 0 2.5-.2 3.5-.6M10.1 10.1a2.7 2.7 0 0 0 3.8 3.8"/>
+    </symbol>
+    <symbol id="auth-icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <a class="skip-link" href="#auth-main">Pular para o conteúdo</a>
+  <header class="auth-header">
+    <a class="brand" href="auth.html">
+      <img src="assets/flowdesk.svg" width="34" height="34" alt="">
+      <span>FlowDesk</span>
+    </a>
+    <button class="auth-theme" type="button" id="auth-theme" hidden>
+      <svg class="auth-icon" aria-hidden="true"><use href="#auth-icon-moon"/></svg>
+      <span id="auth-theme-label">Tema escuro</span>
+    </button>
+  </header>
+  <main class="auth-main" id="auth-main" tabindex="-1">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <h1 id="auth-title" tabindex="-1">Entrar</h1>
+      <p class="auth-intro" id="auth-intro">Acesse seu espaço de trabalho.</p>
+      <p class="auth-feedback" id="auth-feedback" aria-hidden="true" hidden></p>
+      <p class="sr-only" id="auth-announcement" role="status"></p>
+      <form class="auth-form" id="login-form" method="post" hidden>
+        <label for="login-email">E-mail</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" spellcheck="false" required>
+        <div class="auth-field-heading">
+          <label for="login-password">Senha</label>
+          <a href="auth.html?flow=recover">Esqueci minha senha</a>
+        </div>
+        <div class="auth-password">
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="auth-password-toggle" type="button" aria-controls="login-password" aria-label="Mostrar senha" hidden>
+            <svg class="auth-icon" aria-hidden="true"><use href="#auth-icon-eye"/></svg>
+          </button>
+        </div>
+        <button class="button auth-primary" type="submit" data-pending="Entrando…">Entrar</button>
+        <p class="auth-alternate">Primeiro acesso? <a href="auth.html?flow=signup">Criar conta</a></p>
+      </form>
+      <form class="auth-form" id="signup-form" method="post" hidden>
+        <label for="signup-name">Nome</label>
+        <input id="signup-name" name="name" type="text" autocomplete="name" maxlength="80" required>
+        <label for="signup-email">E-mail</label>
+        <input id="signup-email" name="email" type="email" autocomplete="username" spellcheck="false" required>
+        <label for="signup-password">Senha</label>
+        <div class="auth-password">
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8"
+            aria-describedby="signup-hint" required>
+          <button class="auth-password-toggle" type="button" aria-controls="signup-password" aria-label="Mostrar senha" hidden>
+            <svg class="auth-icon" aria-hidden="true"><use href="#auth-icon-eye"/></svg>
+          </button>
+        </div>
+        <p class="auth-requirement" id="signup-hint">
+          <svg class="auth-icon" aria-hidden="true"><use href="#auth-icon-check"/></svg>
+          <span>Pelo menos 8 caracteres</span><span data-requirement-result class="auth-requirement-result"></span>
+        </p>
+        <button class="button auth-primary" type="submit" data-pending="Criando conta…">Criar conta</button>
+      </form>
+      <form class="auth-form" id="recover-form" method="post" hidden>
+        <label for="recover-email">E-mail</label>
+        <input id="recover-email" name="email" type="email" autocomplete="username" spellcheck="false" required>
+        <button class="button auth-primary" type="submit" data-pending="Enviando link…">Enviar link</button>
+      </form>
+      <form class="auth-form" id="reset-form" method="post" hidden>
+        <label for="new-password">Nova senha</label>
+        <div class="auth-password">
+          <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8"
+            aria-describedby="reset-hint" required>
+          <button class="auth-password-toggle" type="button" aria-controls="new-password" aria-label="Mostrar nova senha" hidden>
+            <svg class="auth-icon" aria-hidden="true"><use href="#auth-icon-eye"/></svg>
+          </button>
+        </div>
+        <p class="auth-requirement" id="reset-hint">
+          <svg class="auth-icon" aria-hidden="true"><use href="#auth-icon-check"/></svg>
+          <span>Pelo menos 8 caracteres</span><span data-requirement-result class="auth-requirement-result"></span>
+        </p>
+        <label for="confirm-password">Confirmar senha</label>
+        <div class="auth-password">
+          <input id="confirm-password" name="confirmation" type="password" autocomplete="new-password"
+            aria-describedby="confirmation-hint" required>
+          <button class="auth-password-toggle" type="button" aria-controls="confirm-password" aria-label="Mostrar confirmação da senha" hidden>
+            <svg class="auth-icon" aria-hidden="true"><use href="#auth-icon-eye"/></svg>
+          </button>
+        </div>
+        <p class="auth-requirement" id="confirmation-hint">
+          <svg class="auth-icon" aria-hidden="true"><use href="#auth-icon-check"/></svg>
+          <span>As senhas devem ser iguais</span><span data-requirement-result class="auth-requirement-result"></span>
+        </p>
+        <button class="button auth-primary" type="submit" data-pending="Salvando senha…">Salvar nova senha</button>
+      </form>
+      <button class="button auth-primary" id="verify-link" type="button" hidden>Continuar</button>
+      <a class="auth-link" id="request-link" href="auth.html?flow=recover" hidden>Solicitar novo link</a>
+      <a class="auth-link" id="back-to-login" href="auth.html" hidden>Voltar para entrar</a>
+      <noscript><p>Ative o JavaScript para acessar o FlowDesk.</p></noscript>
+    </section>
+  </main>
+</body>
+</html>

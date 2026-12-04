@@ -44,6 +44,8 @@ playwright-report/
 test-results/
 **/playwright/.cache/
 **/playwright/.auth/
+storage-state*.json
+storageState*.json
 blob-report/
 
 # Local infrastructure, logs, and temporary files
